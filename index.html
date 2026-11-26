@@ -173,7 +173,7 @@ SCENE 2: RELATABLE PAIN (8-16s)
 <p class="sub">Tell me about your product and I will reply with a hook idea for your first video.</p>
 
 <form id="cform" class="cform" novalidate>
-<input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="row">
 <div class="fld"><label for="c-name">Your name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
 <div class="fld"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
@@ -233,11 +233,11 @@ var VIDEO_FILE = "how-i-make-ugc.mp4";
 })();
 </script>
 <script>
-/* ===== CONNECT THE FORM (one-time setup) =====
-   1. Go to https://formspree.io, sign up free, create a form.
-   2. Copy its URL (looks like https://formspree.io/f/abcdwxyz) and paste it below.
-   Inquiries will then arrive in your email. */
-var FORM_ENDPOINT = "";
+/* ===== FORM DELIVERY (FormSubmit) =====
+   Inquiries are sent to the email below. The first test submission emails you
+   an activation link: click it once, then every inquiry arrives in your inbox. */
+var FORM_EMAIL = "mariotumala654@gmail.com";
+var FORM_ENDPOINT = "https://formsubmit.co/ajax/" + FORM_EMAIL;
 /* ===== END ===== */
 (function(){
   var f=document.getElementById('cform'),st=document.getElementById('cstatus'),b=f.querySelector('button');
@@ -248,11 +248,17 @@ var FORM_ENDPOINT = "";
     n.removeAttribute('aria-invalid');em.removeAttribute('aria-invalid');
     if(!n.value.trim()){n.setAttribute('aria-invalid','true');n.focus();return say('Enter your name.','err')}
     if(!em.value.trim()||!em.checkValidity()){em.setAttribute('aria-invalid','true');em.focus();return say('Enter a valid email so I can reply.','err')}
-    if(f.elements['_gotcha'].value)return;
-    if(!FORM_ENDPOINT)return say('Form is not connected yet. Add your Formspree URL in the script.','err');
+    if(f.elements['_honey'].value)return;
     b.disabled=true;b.textContent='Sending...';
-    fetch(FORM_ENDPOINT,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-    .then(function(r){if(!r.ok)throw 0;f.reset();say('Thanks! Your inquiry is in. I will reply within 24 hours.','ok')})
+    var fd=new FormData(f),data={};
+    fd.forEach(function(v,k){if(k==='_honey')return;data[k]=data[k]?data[k]+', '+v:v});
+    data._subject='New video inquiry from '+n.value.trim();
+    data._template='table';
+    data._captcha='false';
+    data._replyto=em.value.trim();
+    fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){if(!r.ok||j.success==='false'||j.success===false)throw 0})})
+    .then(function(){f.reset();say('Thanks! Your inquiry is in. I will reply within 24 hours.','ok')})
     .catch(function(){say('Could not send. Please try again or message me on YouTube.','err')})
     .finally(function(){b.disabled=false;b.textContent='Send inquiry'});
   });
