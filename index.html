@@ -82,7 +82,14 @@ footer{border-top:1px solid var(--bd);padding:26px 0;color:var(--mu);font-size:1
 .shorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:900px;margin:auto}
 .shorts figure{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 .shorts iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
+.shorts .yt{aspect-ratio:9/16}
+.shorts .yt-play{width:56px;height:56px;margin:-28px 0 0 -28px}
+.shorts .yt-play::after{left:22px;top:16px;border-width:12px 0 12px 19px}
 .shorts figcaption{padding:10px 14px;color:var(--mu);font-size:13.5px}
+.yt{display:block;position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.yt img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.yt-play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(29,78,216,.95);border:2px solid #3b82f6}
+.yt-play::after{content:"";position:absolute;left:30px;top:22px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #fff}
 @media(max-width:640px){nav div a{margin-left:12px}.hero{padding:60px 0 50px}}
 </style>
 </head>
@@ -228,7 +235,10 @@ SCENE 2: RELATABLE PAIN (8-16s)
    Copy one whole line (from the { to the },) for each extra video.
    While this list is empty, the "Sample ads" section stays hidden. */
 var SAMPLES = [
-  /* {id:"PASTE_ID_HERE", label:"Pet product - TikTok Shop ad"}, */
+  {id:"oehq7S-ArEo", label:"Sample UGC ad 1"},
+  {id:"erzYn-Bv-BY", label:"Sample UGC ad 2"},
+  {id:"8UX5gG0kx7c", label:"Sample UGC ad 3"},
+  {id:"TlOAqxNKmDc", label:"Sample UGC ad 4"},
 ];
 /* ===== END ===== */
 (function(){
@@ -237,15 +247,20 @@ var SAMPLES = [
   var box=document.getElementById('shorts');
   items.forEach(function(x){
     var fig=document.createElement('figure');
-    var fr=document.createElement('iframe');
-    fr.src='https://www.youtube.com/embed/'+encodeURIComponent(x.id);
-    fr.title=x.label||'UGC ad sample';
-    fr.loading='lazy';
-    fr.allow='encrypted-media; picture-in-picture';
-    fr.allowFullscreen=true;
+    var id=encodeURIComponent(x.id);
+    var a=document.createElement('a');
+    a.className='yt';
+    a.href='https://www.youtube.com/shorts/'+id;
+    a.target='_blank';a.rel='noopener';
+    a.setAttribute('aria-label','Watch '+(x.label||'UGC ad sample')+' on YouTube');
+    var im=document.createElement('img');
+    im.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
+    im.alt=x.label||'UGC ad sample';im.loading='lazy';
+    var pl=document.createElement('span');pl.className='yt-play';
+    a.appendChild(im);a.appendChild(pl);
     var cap=document.createElement('figcaption');
     cap.textContent=x.label||'';
-    fig.appendChild(fr);fig.appendChild(cap);box.appendChild(fig);
+    fig.appendChild(a);fig.appendChild(cap);box.appendChild(fig);
   });
   document.getElementById('samples').hidden=false;
   document.getElementById('nav-samples').style.display='';
@@ -253,9 +268,9 @@ var SAMPLES = [
 </script>
 <script>
 /* ===== ADD YOUR VIDEO HERE (choose ONE option) =====
-   OPTION A (https://www.youtube.com/shorts/MEA19mw0CgY): paste only the ID from your video link.
+   OPTION A (YouTube): paste only the ID from your video link.
      Link: https://www.youtube.com/watch?v=ABC123xyz  ->  ID is ABC123xyz
-   OPTION B (https://youtube.com/shorts/prnrBdm87cc): leave YOUTUBE_ID empty, and upload a video file named exactly
+   OPTION B (file): leave YOUTUBE_ID empty, and upload a video file named exactly
      how-i-make-ugc.mp4 into the same place as this index.html file. */
 var YOUTUBE_ID = "NV0PuyMSSSs";
 var VIDEO_FILE = "how-i-make-ugc.mp4";
@@ -263,7 +278,8 @@ var VIDEO_FILE = "how-i-make-ugc.mp4";
 (function(){
   var box=document.getElementById('vbox');
   if(YOUTUBE_ID){
-    box.innerHTML='<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(YOUTUBE_ID)+'" title="How I create UGC videos" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    var id=encodeURIComponent(YOUTUBE_ID);
+    box.innerHTML='<a class="yt" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener" aria-label="Watch how I create UGC videos on YouTube"><img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt="How I create UGC videos"><span class="yt-play"></span></a><p class="note" style="padding:10px 14px">Click to watch on YouTube.</p>';
     return;
   }
   var v=document.createElement('video');
