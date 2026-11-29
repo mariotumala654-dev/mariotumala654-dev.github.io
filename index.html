@@ -79,12 +79,16 @@ footer{border-top:1px solid var(--bd);padding:26px 0;color:var(--mu);font-size:1
 .vph b{color:#fff;font-size:20px}
 .vbox video{display:block;width:100%;max-height:80vh;background:#000}
 .vbox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.shorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:900px;margin:auto}
+.shorts figure{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.shorts iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
+.shorts figcaption{padding:10px 14px;color:var(--mu);font-size:13.5px}
 @media(max-width:640px){nav div a{margin-left:12px}.hero{padding:60px 0 50px}}
 </style>
 </head>
 <body>
 
-<nav><div class="wrap"><b>MARIO TUMALA</b><div><a href="#services">Services</a><a href="#work">Sample</a><a href="#video">Video</a><a href="#process">Process</a><a href="#contact">Contact</a></div></div></nav>
+<nav><div class="wrap"><b>MARIO TUMALA</b><div><a href="#services">Services</a><a href="#work">Sample</a><a href="#samples" id="nav-samples" style="display:none">Ads</a><a href="#video">Video</a><a href="#process">Process</a><a href="#contact">Contact</a></div></div></nav>
 
 <header class="hero"><div class="wrap">
 <div class="eyebrow">UGC VIDEO ADS FOR E-COMMERCE</div>
@@ -143,6 +147,12 @@ SCENE 2: RELATABLE PAIN (8-16s)
 6. SFX: Clinking dishes
 7. Underscore: Relatable rhythm</pre>
 <p class="note">Sample only. Your video follows the same 7-point format for all 5 scenes: image, video, voice-over, camera, VFX, SFX and music.</p>
+</div></section>
+
+<section id="samples" hidden><div class="wrap">
+<h2>Sample ads I have made</h2>
+<p class="sub">Real examples of the 5-scene structure in action.</p>
+<div class="shorts" id="shorts"></div>
 </div></section>
 
 <section id="video"><div class="wrap">
@@ -212,10 +222,40 @@ SCENE 2: RELATABLE PAIN (8-16s)
 <footer><div class="wrap">&copy; 2026 Mario Tumala. UGC video ads for e-commerce brands and sellers.</div></footer>
 
 <script>
+/* ===== ADD YOUR SAMPLE ADS HERE =====
+   For each ad, paste the ID from its YouTube link and a short label.
+   Link: https://www.youtube.com/shorts/ABC123xyz  ->  ID is ABC123xyz
+   Copy one whole line (from the { to the },) for each extra video.
+   While this list is empty, the "Sample ads" section stays hidden. */
+var SAMPLES = [
+  /* {id:"PASTE_ID_HERE", label:"Pet product - TikTok Shop ad"}, */
+];
+/* ===== END ===== */
+(function(){
+  var items=SAMPLES.filter(function(x){return x.id&&x.id.indexOf('PASTE')!==0});
+  if(!items.length)return;
+  var box=document.getElementById('shorts');
+  items.forEach(function(x){
+    var fig=document.createElement('figure');
+    var fr=document.createElement('iframe');
+    fr.src='https://www.youtube.com/embed/'+encodeURIComponent(x.id);
+    fr.title=x.label||'UGC ad sample';
+    fr.loading='lazy';
+    fr.allow='encrypted-media; picture-in-picture';
+    fr.allowFullscreen=true;
+    var cap=document.createElement('figcaption');
+    cap.textContent=x.label||'';
+    fig.appendChild(fr);fig.appendChild(cap);box.appendChild(fig);
+  });
+  document.getElementById('samples').hidden=false;
+  document.getElementById('nav-samples').style.display='';
+})();
+</script>
+<script>
 /* ===== ADD YOUR VIDEO HERE (choose ONE option) =====
-   OPTION A (YouTube): paste only the ID from your video link.
+   OPTION A (https://www.youtube.com/shorts/MEA19mw0CgY): paste only the ID from your video link.
      Link: https://www.youtube.com/watch?v=ABC123xyz  ->  ID is ABC123xyz
-   OPTION B (file): leave YOUTUBE_ID empty, and upload a video file named exactly
+   OPTION B (https://youtube.com/shorts/prnrBdm87cc): leave YOUTUBE_ID empty, and upload a video file named exactly
      how-i-make-ugc.mp4 into the same place as this index.html file. */
 var YOUTUBE_ID = "NV0PuyMSSSs";
 var VIDEO_FILE = "how-i-make-ugc.mp4";
@@ -236,7 +276,7 @@ var VIDEO_FILE = "how-i-make-ugc.mp4";
 /* ===== FORM DELIVERY (FormSubmit) =====
    Inquiries are sent to the email below. The first test submission emails you
    an activation link: click it once, then every inquiry arrives in your inbox. */
-var FORM_EMAIL = "mariotumala654@gmail.com";
+var FORM_EMAIL = "bba3272ebc4b11ffec93617dba027704"; /* FormSubmit random ID, replaces the public email */
 var FORM_ENDPOINT = "https://formsubmit.co/ajax/" + FORM_EMAIL;
 /* ===== END ===== */
 (function(){
@@ -249,6 +289,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/" + FORM_EMAIL;
     if(!n.value.trim()){n.setAttribute('aria-invalid','true');n.focus();return say('Enter your name.','err')}
     if(!em.value.trim()||!em.checkValidity()){em.setAttribute('aria-invalid','true');em.focus();return say('Enter a valid email so I can reply.','err')}
     if(f.elements['_honey'].value)return;
+    if(location.protocol==='file:'){return say('Sending only works on the live website, not when the file is opened from your computer.','err')}
     b.disabled=true;b.textContent='Sending...';
     var fd=new FormData(f),data={};
     fd.forEach(function(v,k){if(k==='_honey')return;data[k]=data[k]?data[k]+', '+v:v});
@@ -257,9 +298,13 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/" + FORM_EMAIL;
     data._captcha='false';
     data._replyto=em.value.trim();
     fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
-    .then(function(r){return r.json().then(function(j){if(!r.ok||j.success==='false'||j.success===false)throw 0})})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+      if(!r.ok||String(j.success)==='false'){throw new Error(j.message||('HTTP '+r.status))}
+      return j})})
     .then(function(){f.reset();say('Thanks! Your inquiry is in. I will reply within 24 hours.','ok')})
-    .catch(function(){say('Could not send. Please try again or message me on YouTube.','err')})
+    .catch(function(err){
+      console.error('Form error:',err);
+      say('Could not send. Please try again or message me on YouTube.','err')})
     .finally(function(){b.disabled=false;b.textContent='Send inquiry'});
   });
 })();
